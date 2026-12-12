@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Air4Thai — สถานีโรงเรียนอยุธยาวิทยาลัย (21t)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --primary: #0284c7;
+      --primary-soft: #e0f2fe;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .station-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      color: #0369a1;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #0ea5e9;
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.2);
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-muted);
+      border-color: #cbd5e1;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #0369a1;
+      border-color: #0369a1;
+    }
+
+    /* Controls bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .window-info {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .window-info strong {
+      color: var(--text);
+    }
+
+    .pill-group {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .pill.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Alert / Status Banner */
+    .status-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .status-banner.error {
+      display: flex;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .status-banner.info {
+      display: flex;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-unit {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .kpi-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .level-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Chart Card */
+    .chart-card {
+      margin-bottom: 18px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .chart-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .chart-subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 330px;
+      user-select: none;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 340px;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      min-width: 185px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translate(-50%, -108%);
+      transition: opacity 0.1s ease;
+      z-index: 20;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .tooltip-time {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #e2e8f0;
+    }
+
+    .tooltip-main {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tooltip-extra {
+      color: #cbd5e1;
+      font-size: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      padding-top: 5px;
+      margin-top: 5px;
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 2px 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    /* Daily 7-day strip & Hourly Table */
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .daily-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .daily-strip {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      }
+    }
+
+    .daily-item {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .daily-date {
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin-bottom: 4px;
+    }
+
+    .daily-pm {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .daily-aqi {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .table-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 420px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-subtle);
+    }
+
+    .footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <div class="station-badge">
+          <span class="pulse-dot"></span>
+          <span>Air4Thai Station ID: 21t</span>
+        </div>
+        <h1>สถานีโรงเรียนอยุธยาวิทยาลัย</h1>
+        <p class="subtitle">
+          ต.ประตูชัย อ.พระนครศรีอยุธยา จ.พระนครศรีอยุธยา (14.35222, 100.565325)
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="refreshBtn" class="btn btn-primary" type="button">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="refreshLabel">รีเฟรชข้อมูล</span>
+        </button>
+        <button id="csvBtn" class="btn" type="button" disabled>ดาวน์โหลด CSV</button>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="ตัวเลือกช่วงเวลา">
+      <div class="window-info" id="windowInfo">
+        กำลังคำนวณช่วงเวลาย้อนหลัง 1 วัน (24 ชั่วโมง)...
+      </div>
+      <div class="pill-group" role="group" aria-label="ระยะเวลาย้อนหลัง">
+        <button class="pill active" data-hours="24" type="button">24 ชม. (1 วัน)</button>
+        <button class="pill" data-hours="48" type="button">48 ชม. (2 วัน)</button>
+        <button class="pill" data-hours="72" type="button">72 ชม. (3 วัน)</button>
+      </div>
+    </section>
+
+    <div id="statusBanner" class="status-banner" role="alert"></div>
+
+    <section class="kpi-grid" aria-label="สรุปค่าคุณภาพอากาศ">
+      <article class="card">
+        <div class="kpi-label">
+          <span>PM2.5 ล่าสุด (รายชั่วโมง)</span>
+          <span id="latestTimeBadge" class="kpi-meta">--:--</span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value num" id="kpiLatestVal">--</span>
+          <span class="kpi-unit">µg/m³</span>
+        </div>
+        <div id="kpiLatestLevel"></div>
+      </article>
+
+      <article class="card">
+        <div class="kpi-label">
+          <span>ค่าเฉลี่ยในช่วง / Thai AQI</span>
+          <span id="kpiCountMeta" class="kpi-meta">-- ชม.</span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value num" id="kpiAvgVal">--</span>
+          <span class="kpi-unit">µg/m³</span>
+        </div>
+        <div id="kpiAvgLevel"></div>
+      </article>
+
+      <article class="card">
+        <div class="kpi-label">
+          <span>ค่าสูงสุดในช่วงเวลา</span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value num" id="kpiMaxVal">--</span>
+          <span class="kpi-unit">µg/m³</span>
+        </div>
+        <div class="kpi-meta" id="kpiMaxTime">เวลา --</div>
+      </article>
+
+      <article class="card">
+        <div class="kpi-label">
+          <span>ค่าต่ำสุดในช่วงเวลา</span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value num" id="kpiMinVal">--</span>
+          <span class="kpi-unit">µg/m³</span>
+        </div>
+        <div class="kpi-meta" id="kpiMinTime">เวลา --</div>
+      </article>
+    </section>
+
+    <section class="card chart-card" aria-label="กราฟข้อมูลรายชั่วโมง">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title" id="chartTitle">กราฟ PM2.5 ย้อนหลังรายชั่วโมง (1 วัน)</h2>
+          <p class="chart-subtitle" id="chartSubtitle">
+            นับจากเวลาเรียกดูย้อนหลัง 24 ชั่วโมง (เวลาประเทศไทย UTC+7)
+          </p>
+        </div>
+        <div class="chart-controls">
+          <div class="pill-group" id="metricPills" role="group" aria-label="เลือกพารามิเตอร์">
+            <button class="pill active" data-param="PM25" type="button">PM2.5</button>
+            <button class="pill" data-param="TEMP" type="button">อุณหภูมิ</button>
+            <button class="pill" data-param="RH" type="button">ความชื้น</button>
+            <button class="pill" data-param="WS" type="button">ลม</button>
+            <button class="pill" data-param="BP" type="button">ความกดอากาศ</button>
+          </div>
+          <div class="pill-group" id="chartTypePills" role="group" aria-label="รูปแบบกราฟ">
+            <button class="pill active" data-type="line" type="button">เส้น</button>
+            <button class="pill" data-type="bar" type="button">แท่ง</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-wrap" id="chartWrap">
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 960 340"></svg>
+        <div id="chartTooltip" class="chart-tooltip"></div>
+      </div>
+
+      <div class="legend" id="pmLegend">
+        <span class="legend-item">
+          <span class="legend-swatch" style="background: #0284c7"></span>ดีมาก (0–15.0)
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch" style="background: #16a34a"></span>ดี (15.1–25.0)
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch" style="background: #eab308"></span>ปานกลาง (25.1–37.5)
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch" style="background: #f97316"></span>เริ่มมีผลกระทบ (37.6–75.0)
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch" style="background: #dc2626"></span>มีผลกระทบ (&gt; 75.0)
+        </span>
+        <span class="legend-item" style="margin-left: auto; color: #64748b">
+          เส้นประแดง = เกณฑ์มาตรฐาน 24 ชม. (37.5 µg/m³)
+        </span>
+      </div>
+    </section>
+
+    <div class="section-grid">
+      <section class="card" aria-label="สรุปย้อนหลังรายวัน 7 วัน">
+        <div class="table-header">
+          <div>
+            <h2 class="chart-title">ค่าเฉลี่ยรายวันล่าสุด (จาก Air4Thai)</h2>
+            <p class="chart-subtitle">ข้อมูลสรุปรายวันของสถานี 21t ย้อนหลัง 7 วัน</p>
+          </div>
+        </div>
+        <div class="daily-strip" id="dailyStrip">
+          <div class="daily-item">กำลังโหลด...</div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="ตารางข้อมูลรายชั่วโมง">
+        <div class="table-header">
+          <div>
+            <h2 class="chart-title">ตารางข้อมูลรายชั่วโมง</h2>
+            <p class="chart-subtitle" id="tableSubtitle">แสดงข้อมูลรายชั่วโมงในช่วงเวลาที่เลือก</p>
+          </div>
+          <button id="sortBtn" class="btn" type="button">เรียง: ใหม่ → เก่า</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>วัน-เวลา</th>
+                <th>PM2.5 (µg/m³)</th>
+                <th>ระดับคุณภาพอากาศ</th>
+                <th>อุณหภูมิ (°C)</th>
+                <th>ความชื้น (%)</th>
+                <th>ลม (m/s)</th>
+                <th>ความกด (mmHg)</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr>
+                <td colspan="7" style="text-align: center; color: #64748b; padding: 24px">
+                  กำลังดึงข้อมูลจาก Air4Thai...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      แหล่งข้อมูล:
+      <a href="https://air4thai.pcd.go.th/webV3/#/History" target="_blank" rel="noopener noreferrer">
+        กรมควบคุมมลพิษ (Air4Thai)
+      </a>
+      — สถานีโรงเรียนอยุธยาวิทยาลัย (<code>stationID=21t</code>) · เวลาเรียกดูล่าสุด:
+      <span id="fetchedAtText">--</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STATION_ID = "21t";
+      const PARAMS = "PM25,PM10,O3,CO,NO2,SO2,WS,WD,TEMP,RH,BP,RAIN";
+      const BKK_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+      const THAI_MONTHS_SHORT = [
+        "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
+        "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."
+      ];
+
+      const PARAM_META = {
+        PM25: { label: "PM2.5", unit: "µg/m³", decimals: 1, color: "#0284c7" },
+        TEMP: { label: "อุณหภูมิ", unit: "°C", decimals: 1, color: "#ea580c" },
+        RH: { label: "ความชื้นสัมพัทธ์", unit: "%", decimals: 0, color: "#0891b2" },
+        WS: { label: "ความเร็วลม", unit: "m/s", decimals: 1, color: "#4f46e5" },
+        BP: { label: "ความกดอากาศ", unit: "mmHg", decimals: 0, color: "#64748b" }
+      };
+
+      // Thailand PCD 2023 PM2.5 thresholds & AQI breakpoints
+      const PM25_LEVELS = [
+        { max: 15.0, aqiLow: 0, aqiHigh: 25, cLow: 0.0, cHigh: 15.0, label: "ดีมาก", color: "#0284c7", bg: "#e0f2fe", text: "#0369a1" },
+        { max: 25.0, aqiLow: 26, aqiHigh: 50, cLow: 15.1, cHigh: 25.0, label: "ดี", color: "#16a34a", bg: "#dcfce7", text: "#15803d" },
+        { max: 37.5, aqiLow: 51, aqiHigh: 100, cLow: 25.1, cHigh: 37.5, label: "ปานกลาง", color: "#eab308", bg: "#fef9c3", text: "#a16207" },
+        { max: 75.0, aqiLow: 101, aqiHigh: 200, cLow: 37.6, cHigh: 75.0, label: "เริ่มมีผลกระทบต่อสุขภาพ", color: "#f97316", bg: "#ffedd5", text: "#c2410c" },
+        { max: Infinity, aqiLow: 201, aqiHigh: 300, cLow: 75.1, cHigh: 150.0, label: "มีผลกระทบต่อสุขภาพ", color: "#dc2626", bg: "#fee2e2", text: "#b91c1c" }
+      ];
+
+      const state = {
+        hoursBack: 24,
+        param: "PM25",
+        chartType: "line",
+        sortNewestFirst: true,
+        rows: [],
+        windowStartMs: 0,
+        windowEndMs: 0
+      };
+
+      const el = {
+        refreshBtn: document.getElementById("refreshBtn"),
+        refreshLabel: document.getElementById("refreshLabel"),
+        csvBtn: document.getElementById("csvBtn"),
+        windowInfo: document.getElementById("windowInfo"),
+        statusBanner: document.getElementById("statusBanner"),
+        latestTimeBadge: document.getElementById("latestTimeBadge"),
+        kpiLatestVal: document.getElementById("kpiLatestVal"),
+        kpiLatestLevel: document.getElementById("kpiLatestLevel"),
+        kpiCountMeta: document.getElementById("kpiCountMeta"),
+        kpiAvgVal: document.getElementById("kpiAvgVal"),
+        kpiAvgLevel: document.getElementById("kpiAvgLevel"),
+        kpiMaxVal: document.getElementById("kpiMaxVal"),
+        kpiMaxTime: document.getElementById("kpiMaxTime"),
+        kpiMinVal: document.getElementById("kpiMinVal"),
+        kpiMinTime: document.getElementById("kpiMinTime"),
+        chartTitle: document.getElementById("chartTitle"),
+        chartSubtitle: document.getElementById("chartSubtitle"),
+        chartWrap: document.getElementById("chartWrap"),
+        chartSvg: document.getElementById("chartSvg"),
+        chartTooltip: document.getElementById("chartTooltip"),
+        pmLegend: document.getElementById("pmLegend"),
+        dailyStrip: document.getElementById("dailyStrip"),
+        tableBody: document.getElementById("tableBody"),
+        tableSubtitle: document.getElementById("tableSubtitle"),
+        sortBtn: document.getElementById("sortBtn"),
+        fetchedAtText: document.getElementById("fetchedAtText")
+      };
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      // Convert epoch ms into Bangkok wall-clock components using UTC getters on shifted ms
+      function getBangkokParts(epochMs) {
+        const d = new Date(epochMs + BKK_OFFSET_MS);
+        return {
+          year: d.getUTCFullYear(),
+          month: d.getUTCMonth() + 1,
+          day: d.getUTCDate(),
+          hour: d.getUTCHours(),
+          minute: d.getUTCMinutes()
+        };
+      }
+
+      function formatApiDate(epochMs) {
+        const p = getBangkokParts(epochMs);
+        return `${p.year}-${pad2(p.month)}-${pad2(p.day)}`;
+      }
+
+      function formatThaiDateTime(epochMs, includeYear = true) {
+        const p = getBangkokParts(epochMs);
+        const beYear = p.year + 543;
+        const mName = THAI_MONTHS_SHORT[p.month - 1];
+        return includeYear
+          ? `${p.day} ${mName} ${beYear} ${pad2(p.hour)}:${pad2(p.minute)} น.`
+          : `${p.day} ${mName} ${pad2(p.hour)}:${pad2(p.minute)}`;
+      }
+
+      function formatShortHour(epochMs) {
+        const p = getBangkokParts(epochMs);
+        return `${pad2(p.hour)}:00`;
+      }
+
+      function parseBangkokDatetime(str) {
+        // Expects "YYYY-MM-DD HH:mm:ss" in UTC+7
+        const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(str);
+        if (!match) return NaN;
+        const [, y, m, d, hh, mm, ss] = match;
+        return Date.UTC(+y, +m - 1, +d, +hh, +mm, +ss) - BKK_OFFSET_MS;
+      }
+
+      function isValidNum(v) {
+        return v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v)) && Number(v) >= 0;
+      }
+
+      function getPm25Level(value) {
+        if (!isValidNum(value)) return null;
+        const v = Number(value);
+        return PM25_LEVELS.find((lvl) => v <= lvl.max) || PM25_LEVELS[PM25_LEVELS.length - 1];
+      }
+
+      function calcThaiAqiFromPm25(pm25) {
+        if (!isValidNum(pm25)) return null;
+        const v = Number(pm25);
+        if (v > 75.0) {
+          return Math.round(200 + (v - 75.0) * 1.5);
+        }
+        const lvl = getPm25Level(v);
+        const spanC = lvl.cHigh - lvl.cLow || 1;
+        const spanI = lvl.aqiHigh - lvl.aqiLow;
+        return Math.round(((v - lvl.cLow) / spanC) * spanI + lvl.aqiLow);
+      }
+
+      function renderLevelBadge(level, extraText = "") {
+        if (!level) {
+          return `<span class="kpi-meta">ไม่มีข้อมูล</span>`;
+        }
+        return `
+          <span class="level-badge" style="background:${level.bg}; color:${level.text}">
+            <span class="level-dot" style="background:${level.color}"></span>
+            <span>${level.label}${extraText ? " · " + extraText : ""}</span>
+          </span>
+        `;
+      }
+
+      function showBanner(type, msg) {
+        if (!msg) {
+          el.statusBanner.className = "status-banner";
+          el.statusBanner.textContent = "";
+          return;
+        }
+        el.statusBanner.className = `status-banner ${type}`;
+        el.statusBanner.textContent = msg;
+      }
+
+      function setLoading(loading) {
+        el.refreshBtn.disabled = loading;
+        el.refreshBtn.classList.toggle("loading", loading);
+        el.refreshLabel.textContent = loading ? "กำลังโหลด..." : "รีเฟรชข้อมูล";
+      }
+
+      async function fetchJsonWithTimeout(url, timeoutMs = 15000) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function fetchHistoryRows(startMs, endMs) {
+        const sParts = getBangkokParts(startMs);
+        const eParts = getBangkokParts(endMs);
+        const query =
+          `stationID=${STATION_ID}` +
+          `&param=${encodeURIComponent(PARAMS)}` +
+          `&type=hr` +
+          `&sdate=${formatApiDate(startMs)}` +
+          `&edate=${formatApiDate(endMs)}` +
+          `&stime=${pad2(sParts.hour)}` +
+          `&etime=${pad2(eParts.hour)}`;
+
+        const endpoints = [
+          `https://air4thai.com/forweb/getHistoryData.php?${query}`,
+          `https://air4thai.pcd.go.th/webV2/history/api/data.php?${query}`
+        ];
+
+        let lastError = null;
+        for (const url of endpoints) {
+          try {
+            const payload = await fetchJsonWithTimeout(url);
+            const station = payload && Array.isArray(payload.stations) ? payload.stations[0] : null;
+            if (station && Array.isArray(station.data)) {
+              return station.data.map((item) => ({
+                ...item,
+                ts: parseBangkokDatetime(item.DATETIMEDATA)
+              })).filter((r) => Number.isFinite(r.ts) && r.ts >= startMs && r.ts <= endMs);
+            }
+          } catch (err) {
+            lastError = err;
+          }
+        }
+        throw lastError || new Error("ไม่สามารถดึงข้อมูลจาก Air4Thai ได้");
+      }
+
+      async function fetchDailyStrip() {
+        try {
+          const data = await fetchJsonWithTimeout(
+            `https://air4thai.com/forweb/getStationData.php?stationID=${STATION_ID}`
+          );
+          if (!Array.isArray(data) || data.length === 0) {
+            el.dailyStrip.innerHTML = `<div class="daily-item">ไม่พบข้อมูลสรุปรายวัน</div>`;
+            return;
+          }
+          el.dailyStrip.innerHTML = data.slice(0, 7).map((d) => {
+            const pm = isValidNum(d.PM25) ? Number(d.PM25) : null;
+            const lvl = getPm25Level(pm);
+            const parts = String(d.DATETIMEDATA || "").split("-");
+            const dateLabel = parts.length === 3
+              ? `${Number(parts[2])} ${THAI_MONTHS_SHORT[Number(parts[1]) - 1]}`
+              : d.DATETIMEDATA;
+            const aqiText = isValidNum(d.AQI) ? `AQI ${d.AQI}` : "-";
+            return `
+              <div class="daily-item" style="border-top: 3px solid ${lvl ? lvl.color : "#cbd5e1"}">
+                <div class="daily-date">${dateLabel}</div>
+                <div class="daily-pm num">${pm !== null ? pm.toFixed(1) : "--"}</div>
+                <div class="daily-aqi" style="color:${lvl ? lvl.text : "#64748b"}">${aqiText}</div>
+              </div>
+            `;
+          }).join("");
+        } catch {
+          el.dailyStrip.innerHTML = `<div class="daily-item">ไม่สามารถโหลดสรุป 7 วันได้</div>`;
+        }
+      }
+
+      function renderKpis(rows) {
+        const validPmRows = rows.filter((r) => isValidNum(r.PM25));
+        if (validPmRows.length === 0) {
+          el.kpiLatestVal.textContent = "--";
+          el.latestTimeBadge.textContent = "--:--";
+          el.kpiLatestLevel.innerHTML = renderLevelBadge(null);
+          el.kpiAvgVal.textContent = "--";
+          el.kpiCountMeta.textContent = "0 ชม.";
+          el.kpiAvgLevel.innerHTML = renderLevelBadge(null);
+          el.kpiMaxVal.textContent = "--";
+          el.kpiMaxTime.textContent = "ไม่มีข้อมูล";
+          el.kpiMinVal.textContent = "--";
+          el.kpiMinTime.textContent = "ไม่มีข้อมูล";
+          return;
+        }
+
+        const latest = validPmRows[validPmRows.length - 1];
+        const latestVal = Number(latest.PM25);
+        el.kpiLatestVal.textContent = latestVal.toFixed(1);
+        el.latestTimeBadge.textContent = formatThaiDateTime(latest.ts, false);
+        el.kpiLatestLevel.innerHTML = renderLevelBadge(getPm25Level(latestVal));
+
+        const sum = validPmRows.reduce((acc, r) => acc + Number(r.PM25), 0);
+        const avg = sum / validPmRows.length;
+        const avgAqi = calcThaiAqiFromPm25(avg);
+        el.kpiAvgVal.textContent = avg.toFixed(1);
+        el.kpiCountMeta.textContent = `${validPmRows.length} ชม.ที่มีข้อมูล`;
+        el.kpiAvgLevel.innerHTML = renderLevelBadge(getPm25Level(avg), avgAqi !== null ? `AQI ${avgAqi}` : "");
+
+        let maxRow = validPmRows[0];
+        let minRow = validPmRows[0];
+        for (const r of validPmRows) {
+          if (Number(r.PM25) > Number(maxRow.PM25)) maxRow = r;
+          if (Number(r.PM25) < Number(minRow.PM25)) minRow = r;
+        }
+        el.kpiMaxVal.textContent = Number(maxRow.PM25).toFixed(1);
+        el.kpiMaxTime.textContent = `เวลา ${formatThaiDateTime(maxRow.ts, false)}`;
+        el.kpiMinVal.textContent = Number(minRow.PM25).toFixed(1);
+        el.kpiMinTime.textContent = `เวลา ${formatThaiDateTime(minRow.ts, false)}`;
+      }
+
+      function buildChartSeries(rows, param) {
+        return rows.map((r) => {
+          const raw = r[param];
+          const valid = param === "PM25"
+            ? isValidNum(raw)
+            : (isValidNum(raw) && !(Number(raw) === 0 && r.PM25 === null));
+          return {
+            ts: r.ts,
+            rawRow: r,
+            value: valid ? Number(raw) : null
+          };
+        });
+      }
+
+      function renderChart() {
+        const svg = el.chartSvg;
+        const param = state.param;
+        const meta = PARAM_META[param];
+        const series = buildChartSeries(state.rows, param);
+
+        el.chartTitle.textContent = `กราฟ ${meta.label} ย้อนหลังรายชั่วโมง (${state.hoursBack / 24} วัน)`;
+        el.chartSubtitle.textContent = `นับจากเวลาเรียกดูย้อนหลัง ${state.hoursBack} ชั่วโมง (เวลาประเทศไทย UTC+7)`;
+        el.pmLegend.style.display = param === "PM25" ? "flex" : "none";
+
+        const W = Math.max(320, Math.round(el.chartWrap.clientWidth || 960));
+        const H = 340;
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        const pad = { top: 20, right: 20, bottom: 44, left: 54 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const validVals = series.map((d) => d.value).filter((v) => v !== null);
+        if (series.length === 0 || validVals.length === 0) {
+          svg.innerHTML = `
+            <text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#64748b" font-size="15">
+              ไม่มีข้อมูล ${meta.label} ในช่วงเวลาที่เลือก
+            </text>
+          `;
+          return;
+        }
+
+        let yMin = Math.min(...validVals);
+        let yMax = Math.max(...validVals);
+        if (param === "PM25") {
+          yMin = 0;
+          yMax = Math.max(45, Math.ceil((yMax * 1.15) / 10) * 10);
+        } else {
+          const span = yMax - yMin || 1;
+          yMin = Math.floor(yMin - span * 0.2);
+          yMax = Math.ceil(yMax + span * 0.2);
+          if (param === "RH") {
+            yMin = Math.max(0, yMin);
+            yMax = Math.min(100, Math.max(yMax, 100));
+          }
+        }
+
+        const xAt = (i) => {
+          if (series.length === 1) return pad.left + plotW / 2;
+          if (state.chartType === "bar") {
+            const step = plotW / series.length;
+            return pad.left + step * i + step / 2;
+          }
+          return pad.left + (i / (series.length - 1)) * plotW;
+        };
+
+        const yAt = (v) => pad.top + plotH - ((v - yMin) / (yMax - yMin || 1)) * plotH;
+
+        let out = [];
+
+        // Defs for area gradient
+        out.push(`
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${meta.color}" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="${meta.color}" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+        `);
+
+        // Y-axis gridlines (5 steps)
+        const ticks = 5;
+        for (let t = 0; t <= ticks; t++) {
+          const val = yMin + ((yMax - yMin) * t) / ticks;
+          const y = yAt(val);
+          out.push(
+            `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`
+          );
+          out.push(
+            `<text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="11.5">${val.toFixed(0)}</text>`
+          );
+        }
+
+        // Y unit label
+        out.push(
+          `<text x="${pad.left}" y="${pad.top - 7}" fill="#64748b" font-size="11.5" font-weight="600">${meta.unit}</text>`
+        );
+
+        // PM2.5 threshold reference lines
+        if (param === "PM25") {
+          [
+            { v: 25, color: "#16a34a", label: "25 (ดี)" },
+            { v: 37.5, color: "#dc2626", label: "37.5 (มาตรฐาน)" }
+          ].forEach((ref) => {
+            if (ref.v <= yMax && ref.v >= yMin) {
+              const y = yAt(ref.v);
+              out.push(
+                `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="${ref.color}" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.7" />`
+              );
+              out.push(
+                `<text x="${W - pad.right - 4}" y="${y - 4}" text-anchor="end" fill="${ref.color}" font-size="11" font-weight="600">${ref.label}</text>`
+              );
+            }
+          });
+        }
+
+        // X-axis labels (every ~3-6 hours depending on window)
+        const labelStep = series.length <= 26 ? 3 : series.length <= 50 ? 6 : 12;
+        series.forEach((pt, i) => {
+          const isLast = i === series.length - 1;
+          if (i % labelStep === 0 || isLast) {
+            const x = xAt(i);
+            const p = getBangkokParts(pt.ts);
+            const label = p.hour === 0 || i === 0
+              ? `${p.day} ${THAI_MONTHS_SHORT[p.month - 1]} ${pad2(p.hour)}:00`
+              : `${pad2(p.hour)}:00`;
+            out.push(
+              `<text x="${x}" y="${H - 14}" text-anchor="middle" fill="#64748b" font-size="11">${label}</text>`
+            );
+          }
+        });
+
+        // Plot series
+        if (state.chartType === "bar") {
+          const barSlot = plotW / series.length;
+          const barW = Math.max(4, Math.min(24, barSlot * 0.68));
+          const baselineY = yAt(yMin);
+          series.forEach((pt, i) => {
+            if (pt.value === null) return;
+            const x = xAt(i) - barW / 2;
+            const y = yAt(pt.value);
+            const h = Math.max(2, baselineY - y);
+            const fill = param === "PM25" ? getPm25Level(pt.value).color : meta.color;
+            out.push(
+              `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${fill}" opacity="0.9" />`
+            );
+          });
+        } else {
+          // Build contiguous line segments (split on null gaps)
+          const segments = [];
+          let current = [];
+          series.forEach((pt, i) => {
+            if (pt.value !== null) {
+              current.push({ x: xAt(i), y: yAt(pt.value), pt });
+            } else if (current.length > 0) {
+              segments.push(current);
+              current = [];
+            }
+          });
+          if (current.length > 0) segments.push(current);
+
+          const baseLineY = yAt(yMin);
+          segments.forEach((seg) => {
+            const lineD = seg.map((p, idx) => `${idx === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+            if (seg.length > 1) {
+              const areaD = `${lineD} L${seg[seg.length - 1].x.toFixed(1)},${baseLineY.toFixed(1)} L${seg[0].x.toFixed(1)},${baseLineY.toFixed(1)} Z`;
+              out.push(`<path d="${areaD}" fill="url(#areaGrad)" />`);
+            }
+            out.push(
+              `<path d="${lineD}" fill="none" stroke="${meta.color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />`
+            );
+          });
+
+          // Data points colored by AQI level (for PM25)
+          series.forEach((pt, i) => {
+            if (pt.value === null) return;
+            const cx = xAt(i);
+            const cy = yAt(pt.value);
+            const color = param === "PM25" ? getPm25Level(pt.value).color : meta.color;
+            out.push(
+              `<circle cx="${cx}" cy="${cy}" r="4.2" fill="${color}" stroke="#ffffff" stroke-width="1.6" />`
+            );
+          });
+        }
+
+        // Crosshair guide (hidden initially)
+        out.push(
+          `<line id="hoverLine" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3" visibility="hidden" />`
+        );
+        out.push(
+          `<circle id="hoverDot" cx="0" cy="0" r="6" fill="#0f172a" stroke="#ffffff" stroke-width="2" visibility="hidden" />`
+        );
+
+        // Transparent overlay for mouse/touch interaction
+        out.push(
+          `<rect id="hitOverlay" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor: crosshair" />`
+        );
+
+        svg.innerHTML = out.join("");
+
+        const overlay = svg.getElementById("hitOverlay");
+        const hoverLine = svg.getElementById("hoverLine");
+        const hoverDot = svg.getElementById("hoverDot");
+
+        function updateTooltip(clientX) {
+          const rect = svg.getBoundingClientRect();
+          if (!rect.width) return;
+          const svgX = ((clientX - rect.left) / rect.width) * W;
+
+          let nearestIdx = 0;
+          let bestDist = Infinity;
+          for (let i = 0; i < series.length; i++) {
+            const dist = Math.abs(xAt(i) - svgX);
+            if (dist < bestDist) {
+              bestDist = dist;
+              nearestIdx = i;
+            }
+          }
+
+          const pt = series[nearestIdx];
+          const cx = xAt(nearestIdx);
+          hoverLine.setAttribute("x1", cx);
+          hoverLine.setAttribute("x2", cx);
+          hoverLine.setAttribute("visibility", "visible");
+
+          if (pt.value !== null) {
+            const cy = yAt(pt.value);
+            const color = param === "PM25" ? getPm25Level(pt.value).color : meta.color;
+            hoverDot.setAttribute("cx", cx);
+            hoverDot.setAttribute("cy", cy);
+            hoverDot.setAttribute("fill", color);
+            hoverDot.setAttribute("visibility", "visible");
+          } else {
+            hoverDot.setAttribute("visibility", "hidden");
+          }
+
+          const lvl = param === "PM25" ? getPm25Level(pt.value) : null;
+          const valStr = pt.value !== null ? `${pt.value.toFixed(meta.decimals)} ${meta.unit}` : "รอข้อมูล / ไม่มีค่า";
+          const r = pt.rawRow;
+          const extraTemp = isValidNum(r.TEMP) && r.PM25 !== null ? `${Number(r.TEMP).toFixed(1)} °C` : "-";
+          const extraRh = isValidNum(r.RH) && r.PM25 !== null ? `${Number(r.RH).toFixed(0)} %` : "-";
+          const extraWs = isValidNum(r.WS) && r.PM25 !== null ? `${Number(r.WS).toFixed(1)} m/s` : "-";
+          const extraBp = isValidNum(r.BP) && r.PM25 !== null ? `${Number(r.BP).toFixed(0)} mmHg` : "-";
+
+          el.chartTooltip.innerHTML = `
+            <div class="tooltip-time">${formatThaiDateTime(pt.ts)}</div>
+            <div class="tooltip-main">
+              <span class="level-dot" style="background:${lvl ? lvl.color : meta.color}"></span>
+              <span>${meta.label}: ${valStr}</span>
+            </div>
+            ${lvl ? `<div style="color:#cbd5e1;font-size:12px;">ระดับ: ${lvl.label}</div>` : ""}
+            <div class="tooltip-extra">
+              <span>อุณหภูมิ: ${extraTemp}</span>
+              <span>ความชื้น: ${extraRh}</span>
+              <span>ลม: ${extraWs}</span>
+              <span>ความกด: ${extraBp}</span>
+            </div>
+          `;
+
+          const leftPx = (cx / W) * rect.width;
+          const clampedLeft = Math.max(100, Math.min(rect.width - 100, leftPx));
+          const topPx = pt.value !== null ? (yAt(pt.value) / H) * rect.height : rect.height * 0.35;
+          el.chartTooltip.style.left = `${clampedLeft}px`;
+          el.chartTooltip.style.top = `${Math.max(90, topPx)}px`;
+          el.chartTooltip.classList.add("visible");
+        }
+
+        function hideTooltip() {
+          hoverLine.setAttribute("visibility", "hidden");
+          hoverDot.setAttribute("visibility", "hidden");
+          el.chartTooltip.classList.remove("visible");
+        }
+
+        overlay.addEventListener("mousemove", (e) => updateTooltip(e.clientX));
+        overlay.addEventListener("touchmove", (e) => {
+          if (e.touches && e.touches[0]) {
+            updateTooltip(e.touches[0].clientX);
+          }
+        }, { passive: true });
+        overlay.addEventListener("mouseleave", hideTooltip);
+        overlay.addEventListener("touchend", hideTooltip);
+      }
+
+      function renderTable() {
+        const rows = state.sortNewestFirst ? [...state.rows].reverse() : [...state.rows];
+        if (rows.length === 0) {
+          el.tableBody.innerHTML = `
+            <tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">ไม่พบข้อมูลในช่วงเวลาที่เลือก</td></tr>
+          `;
+          return;
+        }
+
+        el.tableBody.innerHTML = rows.map((r) => {
+          const pmOk = isValidNum(r.PM25);
+          const lvl = pmOk ? getPm25Level(r.PM25) : null;
+          const hasSensorSnapshot = pmOk || isValidNum(r.TEMP) && Number(r.TEMP) > 0;
+          return `
+            <tr>
+              <td class="num">${formatThaiDateTime(r.ts)}</td>
+              <td class="num" style="font-weight:700">${pmOk ? Number(r.PM25).toFixed(1) : '<span style="color:#94a3b8">รอข้อมูล</span>'}</td>
+              <td>${renderLevelBadge(lvl)}</td>
+              <td class="num">${hasSensorSnapshot && isValidNum(r.TEMP) ? Number(r.TEMP).toFixed(1) : "-"}</td>
+              <td class="num">${hasSensorSnapshot && isValidNum(r.RH) ? Number(r.RH).toFixed(0) : "-"}</td>
+              <td class="num">${hasSensorSnapshot && isValidNum(r.WS) ? Number(r.WS).toFixed(1) : "-"}</td>
+              <td class="num">${hasSensorSnapshot && isValidNum(r.BP) ? Number(r.BP).toFixed(0) : "-"}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function exportCsv() {
+        if (!state.rows.length) return;
+        const header = ["DATETIMEDATA", "PM25_ugm3", "TEMP_C", "RH_pct", "WS_ms", "WD_deg", "BP_mmHg"];
+        const lines = [header.join(",")];
+        for (const r of state.rows) {
+          lines.push([
+            r.DATETIMEDATA,
+            r.PM25 ?? "",
+            r.TEMP ?? "",
+            r.RH ?? "",
+            r.WS ?? "",
+            r.WD ?? "",
+            r.BP ?? ""
+          ].join(","));
+        }
+        const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `air4thai_21t_ayutthaya_${formatApiDate(state.windowEndMs)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      async function loadData() {
+        setLoading(true);
+        showBanner(null, "");
+
+        const nowMs = Date.now();
+        // Snap end to current Bangkok hour (minute=0, second=0) and start = hoursBack earlier
+        const bkkShifted = nowMs + BKK_OFFSET_MS;
+        const endHourMs = Math.floor(bkkShifted / 3600000) * 3600000 - BKK_OFFSET_MS;
+        const startHourMs = endHourMs - state.hoursBack * 3600000;
+
+        state.windowStartMs = startHourMs;
+        state.windowEndMs = endHourMs;
+
+        el.windowInfo.innerHTML = `ช่วงเวลาย้อนหลัง ${state.hoursBack} ชม. (${state.hoursBack / 24} วัน): <strong>${formatThaiDateTime(startHourMs)}</strong> ถึง <strong>${formatThaiDateTime(endHourMs)}</strong>`;
+        el.tableSubtitle.textContent = `สถานี 21t โรงเรียนอยุธยาวิทยาลัย (${formatShortHour(startHourMs)} – ${formatShortHour(endHourMs)})`;
+
+        try {
+          const rows = await fetchHistoryRows(startHourMs, endHourMs);
+          state.rows = rows;
+          el.csvBtn.disabled = rows.length === 0;
+          el.fetchedAtText.textContent = formatThaiDateTime(nowMs);
+
+          renderKpis(rows);
+          renderChart();
+          renderTable();
+        } catch (err) {
+          console.error(err);
+          showBanner(
+            "error",
+            `ไม่สามารถดึงข้อมูลจากเซิร์ฟเวอร์ Air4Thai ได้ในขณะนี้ (${err.message || "Network Error"}) กรุณากด "รีเฟรชข้อมูล" อีกครั้ง`
+          );
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      // Wire events
+      document.querySelectorAll(".toolbar .pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".toolbar .pill").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.hoursBack = Number(btn.dataset.hours);
+          loadData();
+        });
+      });
+
+      document.querySelectorAll("#metricPills .pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#metricPills .pill").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.param = btn.dataset.param;
+          renderChart();
+        });
+      });
+
+      document.querySelectorAll("#chartTypePills .pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#chartTypePills .pill").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.chartType = btn.dataset.type;
+          renderChart();
+        });
+      });
+
+      el.sortBtn.addEventListener("click", () => {
+        state.sortNewestFirst = !state.sortNewestFirst;
+        el.sortBtn.textContent = state.sortNewestFirst ? "เรียง: ใหม่ → เก่า" : "เรียง: เก่า → ใหม่";
+        renderTable();
+      });
+
+      el.refreshBtn.addEventListener("click", () => {
+        loadData();
+        fetchDailyStrip();
+      });
+
+      el.csvBtn.addEventListener("click", exportCsv);
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.rows.length > 0) renderChart();
+        }, 120);
+      });
+
+      // Initial load
+      loadData();
+      fetchDailyStrip();
+    })();
+  </script>
+</body>
+</html>
